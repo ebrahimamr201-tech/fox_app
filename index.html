@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOX - فوكس للتوقعات</title>
+<style>
+:root {
+--bg-color: #0b0711;
+--card-bg: #160c22;
+--accent-purple: #7c3aed;
+--fox-orange: #f97316;
+--text-gold: #00f0ff;
+--text-color: #ffffff;
+}
+
+body {
+background-color: var(--bg-color);
+color: var(--text-color);
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+margin: 0;
+padding: 15px;
+display: flex;
+flex-direction: column;
+align-items: center;
+min-height: 100vh;
+}
+
+.brand-header {
+text-align: center;
+margin-bottom: 10px;
+}
+
+.brand-title {
+font-size: 28px;
+font-weight: 900;
+color: var(--fox-orange);
+letter-spacing: 2px;
+text-shadow: 0 0 10px rgba(249, 115, 22, 0.4);
+margin: 0;
+}
+
+.header-bar {
+width: 100%;
+max-width: 420px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 12px;
+}
+
+.timer {
+font-size: 16px;
+color: #d1d5db;
+background: #1f1435;
+padding: 6px 16px;
+border-radius: 20px;
+border: 1px solid #3b285f;
+}
+
+.admin-btn {
+background: transparent;
+border: 1px solid var(--accent-purple);
+color: #a78bfa;
+padding: 5px 12px;
+border-radius: 8px;
+cursor: pointer;
+font-size: 13px;
+}
+
+.main-container {
+width: 100%;
+max-width: 420px;
+background: var(--card-bg);
+border-radius: 16px;
+padding: 12px;
+box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+position: relative;
+box-sizing: border-box;
+border: 1px solid #2e1a47;
+}
+
+.grid-wrapper {
+display: flex;
+gap: 10px;
+}
+
+.multipliers {
+display: flex;
+flex-direction: column-reverse;
+justify-content: space-between;
+width: 70px;
+}
+
+.multiplier-item {
+background: #231238;
+color: #38bdf8;
+border: 1px solid #38215c;
+border-radius: 6px;
+font-size: 12px;
+font-weight: bold;
+display: flex;
+align-items: center;
+justify-content: center;
+height: 38px;
+}
+
+.board {
+flex-grow: 1;
+display: flex;
+flex-direction: column-reverse;
+gap: 6px;
+}
+
+.row {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 6px;
+}
+
+.cell {
+aspect-ratio: 1;
+background: radial-gradient(circle, #834316 0%, #4a2308 100%);
+border: 2px solid #a15a20;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 20px;
+box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 0 2px 5px rgba(0,0,0,0.4);
+transition: all 0.3s ease;
+}
+
+.cell.apple-good {
+background: radial-gradient(circle, #22c55e 0%, #15803d 100%);
+border-color: #4ade80;
+}
+
+.cell.apple-bad {
+background: radial-gradient(circle, #ef4444 0%, #991b1b 100%);
+border-color: #f87171;
+}
+
+.controls {
+display: flex;
+gap: 12px;
+margin-top: 15px;
+width: 100%;
+}
+
+.btn {
+flex: 1;
+padding: 12px;
+border: none;
+border-radius: 10px;
+font-size: 16px;
+font-weight: bold;
+cursor: pointer;
+transition: transform 0.1s;
+}
+
+.btn:active {
+transform: scale(0.98);
+}
+
+.btn-restart {
+background: #334155;
+color: white;
+}
+
+.btn-start {
+background: var(--accent-purple);
+color: white;
+box-shadow: 0 0 15px rgba(124, 58, 237, 0.4);
+}
+
+.btn-tg {
+background: #0088cc;
+color: white;
+font-size: 13px;
+padding: 8px;
+margin-top: 8px;
+border-radius: 8px;
+border: none;
+width: 100%;
+cursor: pointer;
+}
+
+/* Overlay & Modals */
+.overlay {
+position: absolute;
+top: 0; left: 0; right: 0; bottom: 0;
+background: rgba(11, 7, 17, 0.85);
+border-radius: 16px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+z-index: 10;
+backdrop-filter: blur(4px);
+}
+
+.spinner {
+width: 40px;
+height: 40px;
+border: 4px solid #38215c;
+border-top: 4px solid var(--fox-orange);
+border-radius: 50%;
+animation: spin 1s linear infinite;
+margin-bottom: 12px;
+}
+
+@keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+
+.modal-screen {
+position: fixed;
+top: 0; left: 0; width: 100vw; height: 100vh;
+background: rgba(0, 0, 0, 0.9);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 100;
+}
+
+.modal-card {
+background: var(--card-bg);
+padding: 25px;
+border-radius: 16px;
+border: 1px solid var(--accent-purple);
+width: 90%;
+max-width: 320px;
+text-align: center;
+}
+
+.modal-card input {
+width: 100%;
+padding: 10px;
+margin: 12px 0;
+border-radius: 8px;
+border: 1px solid #38215c;
+background: #0b0711;
+color: white;
+box-sizing: border-box;
+text-align: center;
+font-size: 16px;
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="brand-header">
+<h1 class="brand-title">🦊 FOX PREDICTOR</h1>
+</div>
+
+<!-- شاشة إدخال كلمة السر اليومية للمستخدم -->
+<div id="userAuthModal" class="modal-screen">
+<div class="modal-card">
+<h2 style="color: var(--fox-orange); margin-top:0;">🦊 FOX</h2>
+<p style="font-size: 13px; color: #9ca3af;">أدخل كلمة السر اليومية لتفعيل التوقع</p>
+<input type="password" id="userPassInput" placeholder="كلمة السر اليومية">
+<button class="btn btn-start" style="width: 100%;" onclick="verifyUserPass()">دخول</button>
+<p id="userAuthError" style="color: #ef4444; font-size: 12px; margin-top: 8px;" class="hidden">كلمة السر غير صحيحة!</p>
+</div>
+</div>
+
+<!-- لوحة الأدمن -->
+<div id="adminModal" class="modal-screen hidden">
+<div class="modal-card">
+<h3>لوحة تحكم الأدمن 🦊</h3>
+<div id="adminLoginStep">
+<input type="password" id="adminPassInput" placeholder="كلمة سر الأدمن">
+<button class="btn btn-start" style="width: 100%; margin-bottom: 8px;" onclick="verifyAdminPass()">دخول</button>
+</div>
+<div id="adminControlStep" class="hidden">
+<p style="font-size: 13px; color: #4ade80;">تم تسجيل الدخول بنجاح</p>
+<label style="font-size: 12px;">تعيين كلمة السر اليومية:</label>
+<input type="text" id="newDailyPassInput" placeholder="كلمة السر الجديدة">
+<button class="btn btn-start" style="width: 100%;" onclick="saveNewDailyPass()">حفظ التغيير</button>
+
+<hr style="border-color: #38215c; margin: 15px 0;">
+
+<!-- ربط بوت التلجرام -->
+<p style="font-size: 11px; color: #9ca3af; margin-bottom: 5px;">تغيير كلمة السر عبر التلجرام:</p>
+<button class="btn-tg" onclick="connectTelegramBot()">ربط بوت التلجرام ✈️</button>
+</div>
+<button class="btn btn-restart" style="width: 100%; margin-top: 10px;" onclick="closeAdminModal()">إغلاق</button>
+</div>
+</div>
+
+<!-- الواجهة الرئيسية -->
+<div class="header-bar">
+<button class="admin-btn" onclick="openAdminModal()">الأدمن ⚙️</button>
+<div class="timer" id="timer"> ينتهي في: 26:15</div>
+</div>
+
+<div class="main-container">
+<!-- شاشة جاري المعالجة -->
+<div id="loadingOverlay" class="overlay hidden">
+<div class="spinner"></div>
+<div style="font-size: 14px; font-weight: bold; color: var(--fox-orange);">FOX Processing...</div>
+</div>
+
+<div class="grid-wrapper">
+<div class="multipliers" id="multipliers"></div>
+<div class="board" id="board"></div>
+</div>
+
+<div class="controls">
+<button class="btn btn-restart" onclick="resetBoard()">Restart</button>
+<button class="btn btn-start" onclick="generatePrediction()">Start</button>
+</div>
+</div>
+
+<script>
+const multValues = ["x 1.23", "x 1.54", "x 1.93", "x 2.41", "x 4.20", "x 6.71", "x 11.18", "x 27.97", "x 69.93", "x 349.68"];
+const rowsCount = 10;
+const colsCount = 5;
+const ADMIN_MASTER_KEY = "admin123"; // كلمة سر الأدمن
+
+// تعيين كلمة سر افتراضية
+if (!localStorage.getItem("daily_pass")) {
+localStorage.setItem("daily_pass", "fox2026");
+}
+
+function initBoard() {
+const board = document.getElementById("board");
+const multContainer = document.getElementById("multipliers");
+board.innerHTML = "";
+multContainer.innerHTML = "";
+
+for (let r = 0; r < rowsCount; r++) {
+const mDiv = document.createElement("div");
+mDiv.className = "multiplier-item";
+mDiv.innerText = multValues[r];
+multContainer.appendChild(mDiv);
+
+const rowDiv = document.createElement("div");
+rowDiv.className = "row";
+rowDiv.dataset.row = r;
+
+for (let c = 0; c < colsCount; c++) {
+const cell = document.createElement("div");
+cell.className = "cell";
+cell.innerHTML = "🪵";
+rowDiv.appendChild(cell);
+}
+board.appendChild(rowDiv);
+}
+}
+
+function verifyUserPass() {
+const input = document.getElementById("userPassInput").value;
+const currentDailyPass = localStorage.getItem("daily_pass");
+
+if (input === currentDailyPass) {
+document.getElementById("userAuthModal").classList.add("hidden");
+} else {
+document.getElementById("userAuthError").classList.remove("hidden");
+}
+}
+
+function openAdminModal() {
+document.getElementById("adminModal").classList.remove("hidden");
+}
+
+function closeAdminModal() {
+document.getElementById("adminModal").classList.add("hidden");
+}
+
+function verifyAdminPass() {
+const input = document.getElementById("adminPassInput").value;
+if (input === ADMIN_MASTER_KEY) {
+document.getElementById("adminLoginStep").classList.add("hidden");
+document.getElementById("adminControlStep").classList.remove("hidden");
+document.getElementById("newDailyPassInput").value = localStorage.getItem("daily_pass");
+} else {
+alert("كلمة السر غير صحيحة!");
+}
+}
+
+function saveNewDailyPass() {
+const newPass = document.getElementById("newDailyPassInput").value;
+if (newPass.trim() !== "") {
+localStorage.setItem("daily_pass", newPass.trim());
+alert("تم تغيير كلمة السر اليومية إلى: " + newPass.trim());
+closeAdminModal();
+}
+}
+
+// رابط للربط ببوت التلجرام
+function connectTelegramBot() {
+const botUsername = prompt("أدخل يوزر بوت التلجرام الخاص بك (مثال: FoxAdminBot):");
+if (botUsername) {
+window.open(https://t.me/${botUsername.replace('@', '')}`, '_blank');
+}
+}
+
+function generatePrediction() {
+const overlay = document.getElementById("loadingOverlay");
+overlay.classList.remove("hidden");
+
+setTimeout(() => {
+overlay.classList.add("hidden");
+revealApples();
+}, 2000);
+}
+
+function revealApples() {
+const rows = document.querySelectorAll(".row");
+rows.forEach(row => {
+const cells = row.children;
+const badIndex = Math.floor(Math.random() * colsCount);
+
+for (let i = 0; i < colsCount; i++) {
+cells[i].className = "cell";
+if (i === badIndex) {
+cells[i].classList.add("apple-bad");
+cells[i].innerHTML = "🍏";
+} else {
+cells[i].classList.add("apple-good");
+cells[i].innerHTML = "🍎";
+}
+}
+});
+}
+
+function resetBoard() {
+initBoard();
+}
+
+// عداد التوقيت
+let minutes = 26;
+let seconds = 15;
+setInterval(() => {
+if (seconds > 0) {
+seconds--;
+} else {
+if (minutes > 0) {
+minutes--;
+seconds = 59;
+}
+}
+document.getElementById("timer").innerText =
+ينتهي في:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}, 1000);
+
+initBoard();
+</script>
+</body>
+</html>
